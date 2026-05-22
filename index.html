@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroVoice AI</title>
+
+<style>
+
+/* ======================================================
+   RESET
+====================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+
+    --bg:#050816;
+    --bg2:#0d1228;
+
+    --glass:rgba(255,255,255,.06);
+    --border:rgba(255,255,255,.12);
+
+    --neon-blue:#00d9ff;
+    --neon-purple:#a855f7;
+    --neon-cyan:#00ffe1;
+
+    --text:#ffffff;
+    --text-soft:#b9c8ff;
+
+    --shadow-blue:0 0 20px rgba(0,217,255,.5);
+    --shadow-purple:0 0 25px rgba(168,85,247,.45);
+
+    --radius:24px;
+}
+
+/* ======================================================
+   BODY
+====================================================== */
+
+body{
+
+    background:
+    radial-gradient(circle at top left,
+    rgba(0,217,255,.15),transparent 30%),
+
+    radial-gradient(circle at bottom right,
+    rgba(168,85,247,.18),transparent 30%),
+
+    linear-gradient(135deg,var(--bg),var(--bg2));
+
+    min-height:100vh;
+    overflow-x:hidden;
+    color:white;
+    position:relative;
+}
+
+/* ======================================================
+   GRID BACKGROUND
+====================================================== */
+
+body::before{
+
+    content:"";
+    position:fixed;
+    inset:0;
+
+    background:
+    linear-gradient(transparent 95%,
+    rgba(255,255,255,.03) 100%),
+
+    linear-gradient(90deg,
+    transparent 95%,
+    rgba(255,255,255,.03) 100%);
+
+    background-size:40px 40px;
+
+    animation:gridMove 15s linear infinite;
+
+    opacity:.3;
+
+    pointer-events:none;
+}
+
+@keyframes gridMove{
+
+    from{
+        transform:translateY(0);
+    }
+
+    to{
+        transform:translateY(40px);
+    }
+}
+
+/* ======================================================
+   PARTICLES
+====================================================== */
+
+.particles{
+
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+}
+
+.particle{
+
+    position:absolute;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+
+    background:var(--neon-cyan);
+
+    box-shadow:0 0 15px var(--neon-cyan);
+
+    animation:float 12s linear infinite;
+}
+
+@keyframes float{
+
+    0%{
+        transform:translateY(100vh) scale(0);
+        opacity:0;
+    }
+
+    10%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(-10vh) scale(1);
+        opacity:0;
+    }
+}
+
+/* ======================================================
+   SPLASH
+====================================================== */
+
+.splash{
+
+    position:fixed;
+    inset:0;
+
+    background:
+    linear-gradient(135deg,#02040d,#0c1227);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+
+    z-index:9999;
+
+    transition:1s;
+}
+
+.logo{
+
+    width:120px;
+    height:120px;
+
+    border-radius:30px;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:50px;
+
+    backdrop-filter:blur(15px);
+
+    box-shadow:
+    0 0 30px rgba(0,217,255,.4),
+    inset 0 0 20px rgba(255,255,255,.05);
+
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+
+    0%,100%{
+
+        transform:scale(1);
+
+        box-shadow:
+        0 0 20px rgba(0,217,255,.4);
+    }
+
+    50%{
+
+        transform:scale(1.05);
+
+        box-shadow:
+        0 0 45px rgba(168,85,247,.7);
+    }
+}
+
+.splash h1{
+
+    margin-top:20px;
+
+    font-size:34px;
+
+    letter-spacing:2px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    -webkit-background-clip:text;
+
+    color:transparent;
+}
+
+.loader{
+
+    margin-top:30px;
+
+    width:220px;
+    height:6px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.08);
+
+    overflow:hidden;
+}
+
+.loader span{
+
+    display:block;
+
+    width:40%;
+    height:100%;
+
+    border-radius:20px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    animation:loading 2s infinite;
+}
+
+@keyframes loading{
+
+    0%{
+        transform:translateX(-100%);
+    }
+
+    100%{
+        transform:translateX(350%);
+    }
+}
+
+/* ======================================================
+   APP
+====================================================== */
+
+.app{
+
+    position:relative;
+    z-index:2;
+
+    max-width:950px;
+
+    margin:auto;
+
+    padding:20px;
+}
+
+/* ======================================================
+   HEADER
+====================================================== */
+
+.header{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-top:20px;
+    margin-bottom:25px;
+}
+
+.brand{
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.brand-icon{
+
+    width:58px;
+    height:58px;
+
+    border-radius:18px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    backdrop-filter:blur(12px);
+
+    font-size:28px;
+
+    box-shadow:var(--shadow-blue);
+}
+
+.brand h2{
+
+    font-size:24px;
+}
+
+.brand p{
+
+    font-size:13px;
+
+    color:var(--text-soft);
+}
+
+.badge{
+
+    padding:10px 14px;
+
+    border-radius:40px;
+
+    background:rgba(0,217,255,.1);
+
+    border:1px solid rgba(0,217,255,.4);
+
+    color:var(--neon-cyan);
+
+    font-size:12px;
+
+    box-shadow:var(--shadow-blue);
+}
+
+/* ======================================================
+   CARD
+====================================================== */
+
+.card{
+
+    background:var(--glass);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    backdrop-filter:blur(18px);
+
+    padding:22px;
+
+    position:relative;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 0 25px rgba(0,0,0,.4),
+    inset 0 0 20px rgba(255,255,255,.03);
+}
+
+.card::before{
+
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    background:
+    linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,.05),
+    transparent);
+
+    transform:translateX(-100%);
+
+    animation:shine 8s infinite;
+}
+
+@keyframes shine{
+
+    100%{
+        transform:translateX(100%);
+    }
+}
+
+.section-title{
+
+    margin-bottom:18px;
+
+    font-size:18px;
+
+    color:var(--neon-cyan);
+}
+
+/* ======================================================
+   TEXTAREA
+====================================================== */
+
+textarea{
+
+    width:100%;
+
+    min-height:220px;
+
+    resize:none;
+
+    border:none;
+    outline:none;
+
+    border-radius:20px;
+
+    padding:18px;
+
+    background:rgba(0,0,0,.35);
+
+    color:white;
+
+    font-size:16px;
+
+    line-height:1.6;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+    inset 0 0 12px rgba(0,0,0,.4);
+}
+
+textarea::placeholder{
+
+    color:#8da2d8;
+}
+
+/* ======================================================
+   BUTTONS
+====================================================== */
+
+.controls{
+
+    margin-top:20px;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(120px,1fr));
+
+    gap:14px;
+}
+
+.btn{
+
+    border:none;
+    outline:none;
+
+    border-radius:18px;
+
+    padding:16px;
+
+    color:white;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    position:relative;
+
+    overflow:hidden;
+
+    transition:.35s;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    backdrop-filter:blur(10px);
+}
+
+.btn:hover{
+
+    transform:translateY(-3px);
+}
+
+.btn::before{
+
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    background:
+    linear-gradient(
+    90deg,
+    rgba(0,217,255,.25),
+    rgba(168,85,247,.25));
+
+    opacity:0;
+
+    transition:.3s;
+}
+
+.btn:hover::before{
+
+    opacity:1;
+}
+
+.btn-blue{
+
+    box-shadow:var(--shadow-blue);
+}
+
+.btn-purple{
+
+    box-shadow:var(--shadow-purple);
+}
+
+/* ======================================================
+   SETTINGS
+====================================================== */
+
+.settings{
+
+    margin-top:22px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:18px;
+}
+
+.setting{
+
+    background:rgba(255,255,255,.05);
+
+    border-radius:18px;
+
+    padding:16px;
+
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.setting label{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-size:14px;
+
+    color:var(--text-soft);
+}
+
+select,input[type=range]{
+
+    width:100%;
+}
+
+select{
+
+    background:#0e152c;
+
+    border:none;
+
+    color:white;
+
+    padding:12px;
+
+    border-radius:12px;
+}
+
+input[type=range]{
+
+    accent-color:var(--neon-cyan);
+}
+
+/* ======================================================
+   PROGRESS
+====================================================== */
+
+.progress-wrap{
+
+    margin-top:20px;
+}
+
+.progress{
+
+    width:100%;
+    height:10px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.08);
+
+    overflow:hidden;
+}
+
+.progress span{
+
+    display:block;
+
+    width:0%;
+    height:100%;
+
+    border-radius:20px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    animation:progressAnim 5s linear infinite;
+}
+
+@keyframes progressAnim{
+
+    0%{
+        width:0%;
+    }
+
+    100%{
+        width:100%;
+    }
+}
+
+/* ======================================================
+   HISTORY
+====================================================== */
+
+.history{
+
+    margin-top:25px;
+}
+
+.history-list{
+
+    margin-top:15px;
+
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.history-item{
+
+    background:rgba(255,255,255,.05);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    padding:14px;
+
+    border-radius:14px;
+
+    color:#dce4ff;
+
+    font-size:14px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.history-item:hover{
+
+    background:rgba(255,255,255,.09);
+}
+
+/* ======================================================
+   TOAST
+====================================================== */
+
+.toast{
+
+    position:fixed;
+
+    bottom:20px;
+    left:50%;
+
+    transform:
+    translateX(-50%)
+    translateY(120px);
+
+    background:rgba(0,0,0,.75);
+
+    border:1px solid rgba(0,217,255,.4);
+
+    color:white;
+
+    padding:14px 22px;
+
+    border-radius:14px;
+
+    backdrop-filter:blur(12px);
+
+    box-shadow:var(--shadow-blue);
+
+    transition:.5s;
+
+    z-index:99999;
+}
+
+.toast.show{
+
+    transform:
+    translateX(-50%)
+    translateY(0);
+}
+
+/* ======================================================
+   RESPONSIVE
+====================================================== */
+
+@media(max-width:768px){
+
+    .settings{
+
+        grid-template-columns:1fr;
+    }
+
+    .header{
+
+        flex-direction:column;
+
+        gap:20px;
+
+        align-items:flex-start;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+
+    <div class="logo">🎙</div>
+
+    <h1>NeuroVoice AI</h1>
+
+    <div class="loader">
+        <span></span>
+    </div>
+
+</div>
+
+<!-- APP -->
+<div class="app">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🧠
+            </div>
+
+            <div>
+
+                <h2>NeuroVoice AI</h2>
+
+                <p>
+                    Text To Speech Futurista
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="badge">
+            AI VOICE ENGINE
+        </div>
+
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+
+        <div class="section-title">
+            Digite seu Texto
+        </div>
+
+        <textarea id="text"
+        placeholder="Digite o texto que deseja transformar em voz futurista..."></textarea>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+
+            <button class="btn btn-blue"
+            onclick="speakText()">
+                ▶ Reproduzir
+            </button>
+
+            <button class="btn btn-purple"
+            onclick="pauseSpeech()">
+                ⏸ Pausar
+            </button>
+
+            <button class="btn btn-blue"
+            onclick="resumeSpeech()">
+                ⏯ Continuar
+            </button>
+
+            <button class="btn btn-purple"
+            onclick="stopSpeech()">
+                ⏹ Parar
+            </button>
+
+            <button class="btn btn-blue"
+            onclick="downloadAudio()">
+                ⬇ Baixar
+            </button>
+
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="settings">
+
+            <div class="setting">
+
+                <label>Idioma</label>
+
+                <select id="language">
+
+                    <option value="pt-BR">
+                        Português Brasil
+                    </option>
+
+                    <option value="pt-PT">
+                        Português Portugal
+                    </option>
+
+                    <option value="en-US">
+                        English USA
+                    </option>
+
+                    <option value="es-ES">
+                        Español
+                    </option>
+
+                    <option value="fr-FR">
+                        Français
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="setting">
+
+                <label>Voz</label>
+
+                <select id="voiceSelect"></select>
+
+            </div>
+
+            <div class="setting">
+
+                <label>Velocidade</label>
+
+                <input type="range"
+                id="rate"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1">
+
+            </div>
+
+            <div class="setting">
+
+                <label>Tom</label>
+
+                <input type="range"
+                id="pitch"
+                min="0"
+                max="2"
+                step="0.1"
+                value="1">
+
+            </div>
+
+            <div class="setting">
+
+                <label>Volume</label>
+
+                <input type="range"
+                id="volume"
+                min="0"
+                max="1"
+                step="0.1"
+                value="1">
+
+            </div>
+
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="progress-wrap">
+
+            <div class="progress">
+                <span></span>
+            </div>
+
+        </div>
+
+        <!-- HISTORY -->
+        <div class="history">
+
+            <div class="section-title">
+                Histórico
+            </div>
+
+            <div class="history-list"
+            id="historyList"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ======================================================
+   SPEECH SYNTHESIS
+====================================================== */
+
+const synth = window.speechSynthesis;
+
+const textInput =
+document.getElementById("text");
+
+const voiceSelect =
+document.getElementById("voiceSelect");
+
+let voices = [];
+
+let utterance = null;
+
+/* ======================================================
+   VOZES PREMIUM
+====================================================== */
+
+const preferredVoices = [
+
+    "Google português do Brasil",
+
+    "Google US English",
+
+    "Microsoft Maria",
+
+    "Microsoft David",
+
+    "Google español",
+
+    "Google français",
+
+    "Microsoft Zira",
+
+    "Microsoft Daniel",
+
+    "Google UK English Female",
+
+    "Google UK English Male"
+];
+
+/* ======================================================
+   SPLASH
+====================================================== */
+
+window.addEventListener("load",()=>{
+
+    setTimeout(()=>{
+
+        document.getElementById("splash")
+        .style.opacity="0";
+
+        document.getElementById("splash")
+        .style.pointerEvents="none";
+
+    },2500);
+
+});
+
+/* ======================================================
+   PARTICLES
+====================================================== */
+
+function createParticles(){
+
+    const container =
+    document.getElementById("particles");
+
+    for(let i=0;i<45;i++){
+
+        const particle =
+        document.createElement("div");
+
+        particle.classList.add("particle");
+
+        particle.style.left =
+        Math.random()*100 + "%";
+
+        particle.style.animationDuration =
+        (8 + Math.random()*10) + "s";
+
+        particle.style.animationDelay =
+        Math.random()*5 + "s";
+
+        particle.style.opacity =
+        Math.random();
+
+        container.appendChild(particle);
+    }
+}
+
+createParticles();
+
+/* ======================================================
+   TOAST
+====================================================== */
+
+function showToast(message){
+
+    const toast =
+    document.getElementById("toast");
+
+    toast.innerText = message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+
+        toast.classList.remove("show");
+
+    },3000);
+}
+
+/* ======================================================
+   LOAD VOICES
+====================================================== */
+
+function loadVoices(){
+
+    voices = synth.getVoices();
+
+    voiceSelect.innerHTML = "";
+
+    voices.sort((a,b)=>{
+
+        const aPremium =
+        preferredVoices.some(v=>
+        a.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        const bPremium =
+        preferredVoices.some(v=>
+        b.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        return bPremium - aPremium;
+    });
+
+    voices.forEach((voice,index)=>{
+
+        const option =
+        document.createElement("option");
+
+        option.value = index;
+
+        let icon = "🎤";
+
+        if(voice.lang.includes("pt"))
+        icon = "🇧🇷";
+
+        if(voice.lang.includes("en"))
+        icon = "🇺🇸";
+
+        if(voice.lang.includes("es"))
+        icon = "🇪🇸";
+
+        if(voice.lang.includes("fr"))
+        icon = "🇫🇷";
+
+        const premium =
+        preferredVoices.some(v=>
+        voice.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        option.textContent =
+        `${icon} ${voice.name} ${premium ? "✨" : ""}`;
+
+        voiceSelect.appendChild(option);
+
+    });
+
+    const autoVoice =
+    voices.findIndex(v=>
+    v.lang.includes("pt"));
+
+    if(autoVoice >= 0){
+
+        voiceSelect.value = autoVoice;
+    }
+}
+
+speechSynthesis.onvoiceschanged =
+loadVoices;
+
+loadVoices();
+
+/* ======================================================
+   PLAY
+====================================================== */
+
+function speakText(){
+
+    const text =
+    textInput.value.trim();
+
+    if(!text){
+
+        showToast("Digite algum texto.");
+
+        return;
+    }
+
+    synth.cancel();
+
+    utterance =
+    new SpeechSynthesisUtterance(text);
+
+    const selectedVoice =
+    voices[voiceSelect.value];
+
+    utterance.voice = selectedVoice;
+
+    utterance.lang =
+    document.getElementById("language").value;
+
+    utterance.rate =
+    parseFloat(
+    document.getElementById("rate").value);
+
+    utterance.pitch =
+    parseFloat(
+    document.getElementById("pitch").value);
+
+    utterance.volume =
+    parseFloat(
+    document.getElementById("volume").value);
+
+    synth.speak(utterance);
+
+    saveHistory(text);
+
+    showToast(
+    `Reproduzindo com ${selectedVoice.name}`);
+}
+
+/* ======================================================
+   PAUSE
+====================================================== */
+
+function pauseSpeech(){
+
+    synth.pause();
+
+    showToast("Fala pausada.");
+}
+
+/* ======================================================
+   RESUME
+====================================================== */
+
+function resumeSpeech(){
+
+    synth.resume();
+
+    showToast("Fala retomada.");
+}
+
+/* ======================================================
+   STOP
+====================================================== */
+
+function stopSpeech(){
+
+    synth.cancel();
+
+    showToast("Fala interrompida.");
+}
+
+/* ======================================================
+   DOWNLOAD
+====================================================== */
+
+function downloadAudio(){
+
+    const text =
+    textInput.value.trim();
+
+    if(!text){
+
+        showToast("Nenhum texto.");
+
+        return;
+    }
+
+    const blob =
+    new Blob([text],
+    {type:"tex<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuroVoice AI</title>
+
+<style>
+
+/* ======================================================
+   RESET
+====================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+
+    --bg:#050816;
+    --bg2:#0d1228;
+
+    --glass:rgba(255,255,255,.06);
+    --border:rgba(255,255,255,.12);
+
+    --neon-blue:#00d9ff;
+    --neon-purple:#a855f7;
+    --neon-cyan:#00ffe1;
+
+    --text:#ffffff;
+    --text-soft:#b9c8ff;
+
+    --shadow-blue:0 0 20px rgba(0,217,255,.5);
+    --shadow-purple:0 0 25px rgba(168,85,247,.45);
+
+    --radius:24px;
+}
+
+/* ======================================================
+   BODY
+====================================================== */
+
+body{
+
+    background:
+    radial-gradient(circle at top left,
+    rgba(0,217,255,.15),transparent 30%),
+
+    radial-gradient(circle at bottom right,
+    rgba(168,85,247,.18),transparent 30%),
+
+    linear-gradient(135deg,var(--bg),var(--bg2));
+
+    min-height:100vh;
+    overflow-x:hidden;
+    color:white;
+    position:relative;
+}
+
+/* ======================================================
+   GRID BACKGROUND
+====================================================== */
+
+body::before{
+
+    content:"";
+    position:fixed;
+    inset:0;
+
+    background:
+    linear-gradient(transparent 95%,
+    rgba(255,255,255,.03) 100%),
+
+    linear-gradient(90deg,
+    transparent 95%,
+    rgba(255,255,255,.03) 100%);
+
+    background-size:40px 40px;
+
+    animation:gridMove 15s linear infinite;
+
+    opacity:.3;
+
+    pointer-events:none;
+}
+
+@keyframes gridMove{
+
+    from{
+        transform:translateY(0);
+    }
+
+    to{
+        transform:translateY(40px);
+    }
+}
+
+/* ======================================================
+   PARTICLES
+====================================================== */
+
+.particles{
+
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    pointer-events:none;
+    z-index:0;
+}
+
+.particle{
+
+    position:absolute;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+
+    background:var(--neon-cyan);
+
+    box-shadow:0 0 15px var(--neon-cyan);
+
+    animation:float 12s linear infinite;
+}
+
+@keyframes float{
+
+    0%{
+        transform:translateY(100vh) scale(0);
+        opacity:0;
+    }
+
+    10%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(-10vh) scale(1);
+        opacity:0;
+    }
+}
+
+/* ======================================================
+   SPLASH
+====================================================== */
+
+.splash{
+
+    position:fixed;
+    inset:0;
+
+    background:
+    linear-gradient(135deg,#02040d,#0c1227);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+
+    z-index:9999;
+
+    transition:1s;
+}
+
+.logo{
+
+    width:120px;
+    height:120px;
+
+    border-radius:30px;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.15);
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:50px;
+
+    backdrop-filter:blur(15px);
+
+    box-shadow:
+    0 0 30px rgba(0,217,255,.4),
+    inset 0 0 20px rgba(255,255,255,.05);
+
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+
+    0%,100%{
+
+        transform:scale(1);
+
+        box-shadow:
+        0 0 20px rgba(0,217,255,.4);
+    }
+
+    50%{
+
+        transform:scale(1.05);
+
+        box-shadow:
+        0 0 45px rgba(168,85,247,.7);
+    }
+}
+
+.splash h1{
+
+    margin-top:20px;
+
+    font-size:34px;
+
+    letter-spacing:2px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    -webkit-background-clip:text;
+
+    color:transparent;
+}
+
+.loader{
+
+    margin-top:30px;
+
+    width:220px;
+    height:6px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.08);
+
+    overflow:hidden;
+}
+
+.loader span{
+
+    display:block;
+
+    width:40%;
+    height:100%;
+
+    border-radius:20px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    animation:loading 2s infinite;
+}
+
+@keyframes loading{
+
+    0%{
+        transform:translateX(-100%);
+    }
+
+    100%{
+        transform:translateX(350%);
+    }
+}
+
+/* ======================================================
+   APP
+====================================================== */
+
+.app{
+
+    position:relative;
+    z-index:2;
+
+    max-width:950px;
+
+    margin:auto;
+
+    padding:20px;
+}
+
+/* ======================================================
+   HEADER
+====================================================== */
+
+.header{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-top:20px;
+    margin-bottom:25px;
+}
+
+.brand{
+
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.brand-icon{
+
+    width:58px;
+    height:58px;
+
+    border-radius:18px;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    backdrop-filter:blur(12px);
+
+    font-size:28px;
+
+    box-shadow:var(--shadow-blue);
+}
+
+.brand h2{
+
+    font-size:24px;
+}
+
+.brand p{
+
+    font-size:13px;
+
+    color:var(--text-soft);
+}
+
+.badge{
+
+    padding:10px 14px;
+
+    border-radius:40px;
+
+    background:rgba(0,217,255,.1);
+
+    border:1px solid rgba(0,217,255,.4);
+
+    color:var(--neon-cyan);
+
+    font-size:12px;
+
+    box-shadow:var(--shadow-blue);
+}
+
+/* ======================================================
+   CARD
+====================================================== */
+
+.card{
+
+    background:var(--glass);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius);
+
+    backdrop-filter:blur(18px);
+
+    padding:22px;
+
+    position:relative;
+
+    overflow:hidden;
+
+    box-shadow:
+    0 0 25px rgba(0,0,0,.4),
+    inset 0 0 20px rgba(255,255,255,.03);
+}
+
+.card::before{
+
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    background:
+    linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,.05),
+    transparent);
+
+    transform:translateX(-100%);
+
+    animation:shine 8s infinite;
+}
+
+@keyframes shine{
+
+    100%{
+        transform:translateX(100%);
+    }
+}
+
+.section-title{
+
+    margin-bottom:18px;
+
+    font-size:18px;
+
+    color:var(--neon-cyan);
+}
+
+/* ======================================================
+   TEXTAREA
+====================================================== */
+
+textarea{
+
+    width:100%;
+
+    min-height:220px;
+
+    resize:none;
+
+    border:none;
+    outline:none;
+
+    border-radius:20px;
+
+    padding:18px;
+
+    background:rgba(0,0,0,.35);
+
+    color:white;
+
+    font-size:16px;
+
+    line-height:1.6;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    box-shadow:
+    inset 0 0 12px rgba(0,0,0,.4);
+}
+
+textarea::placeholder{
+
+    color:#8da2d8;
+}
+
+/* ======================================================
+   BUTTONS
+====================================================== */
+
+.controls{
+
+    margin-top:20px;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(120px,1fr));
+
+    gap:14px;
+}
+
+.btn{
+
+    border:none;
+    outline:none;
+
+    border-radius:18px;
+
+    padding:16px;
+
+    color:white;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    position:relative;
+
+    overflow:hidden;
+
+    transition:.35s;
+
+    background:rgba(255,255,255,.08);
+
+    border:1px solid rgba(255,255,255,.1);
+
+    backdrop-filter:blur(10px);
+}
+
+.btn:hover{
+
+    transform:translateY(-3px);
+}
+
+.btn::before{
+
+    content:"";
+
+    position:absolute;
+    inset:0;
+
+    background:
+    linear-gradient(
+    90deg,
+    rgba(0,217,255,.25),
+    rgba(168,85,247,.25));
+
+    opacity:0;
+
+    transition:.3s;
+}
+
+.btn:hover::before{
+
+    opacity:1;
+}
+
+.btn-blue{
+
+    box-shadow:var(--shadow-blue);
+}
+
+.btn-purple{
+
+    box-shadow:var(--shadow-purple);
+}
+
+/* ======================================================
+   SETTINGS
+====================================================== */
+
+.settings{
+
+    margin-top:22px;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:18px;
+}
+
+.setting{
+
+    background:rgba(255,255,255,.05);
+
+    border-radius:18px;
+
+    padding:16px;
+
+    border:1px solid rgba(255,255,255,.08);
+}
+
+.setting label{
+
+    display:block;
+
+    margin-bottom:10px;
+
+    font-size:14px;
+
+    color:var(--text-soft);
+}
+
+select,input[type=range]{
+
+    width:100%;
+}
+
+select{
+
+    background:#0e152c;
+
+    border:none;
+
+    color:white;
+
+    padding:12px;
+
+    border-radius:12px;
+}
+
+input[type=range]{
+
+    accent-color:var(--neon-cyan);
+}
+
+/* ======================================================
+   PROGRESS
+====================================================== */
+
+.progress-wrap{
+
+    margin-top:20px;
+}
+
+.progress{
+
+    width:100%;
+    height:10px;
+
+    border-radius:20px;
+
+    background:rgba(255,255,255,.08);
+
+    overflow:hidden;
+}
+
+.progress span{
+
+    display:block;
+
+    width:0%;
+    height:100%;
+
+    border-radius:20px;
+
+    background:
+    linear-gradient(
+    90deg,
+    var(--neon-blue),
+    var(--neon-purple));
+
+    animation:progressAnim 5s linear infinite;
+}
+
+@keyframes progressAnim{
+
+    0%{
+        width:0%;
+    }
+
+    100%{
+        width:100%;
+    }
+}
+
+/* ======================================================
+   HISTORY
+====================================================== */
+
+.history{
+
+    margin-top:25px;
+}
+
+.history-list{
+
+    margin-top:15px;
+
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.history-item{
+
+    background:rgba(255,255,255,.05);
+
+    border:1px solid rgba(255,255,255,.08);
+
+    padding:14px;
+
+    border-radius:14px;
+
+    color:#dce4ff;
+
+    font-size:14px;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+.history-item:hover{
+
+    background:rgba(255,255,255,.09);
+}
+
+/* ======================================================
+   TOAST
+====================================================== */
+
+.toast{
+
+    position:fixed;
+
+    bottom:20px;
+    left:50%;
+
+    transform:
+    translateX(-50%)
+    translateY(120px);
+
+    background:rgba(0,0,0,.75);
+
+    border:1px solid rgba(0,217,255,.4);
+
+    color:white;
+
+    padding:14px 22px;
+
+    border-radius:14px;
+
+    backdrop-filter:blur(12px);
+
+    box-shadow:var(--shadow-blue);
+
+    transition:.5s;
+
+    z-index:99999;
+}
+
+.toast.show{
+
+    transform:
+    translateX(-50%)
+    translateY(0);
+}
+
+/* ======================================================
+   RESPONSIVE
+====================================================== */
+
+@media(max-width:768px){
+
+    .settings{
+
+        grid-template-columns:1fr;
+    }
+
+    .header{
+
+        flex-direction:column;
+
+        gap:20px;
+
+        align-items:flex-start;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+
+    <div class="logo">🎙</div>
+
+    <h1>NeuroVoice AI</h1>
+
+    <div class="loader">
+        <span></span>
+    </div>
+
+</div>
+
+<!-- APP -->
+<div class="app">
+
+    <!-- HEADER -->
+    <div class="header">
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🧠
+            </div>
+
+            <div>
+
+                <h2>NeuroVoice AI</h2>
+
+                <p>
+                    Text To Speech Futurista
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="badge">
+            AI VOICE ENGINE
+        </div>
+
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+
+        <div class="section-title">
+            Digite seu Texto
+        </div>
+
+        <textarea id="text"
+        placeholder="Digite o texto que deseja transformar em voz futurista..."></textarea>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+
+            <button class="btn btn-blue"
+            onclick="speakText()">
+                ▶ Reproduzir
+            </button>
+
+            <button class="btn btn-purple"
+            onclick="pauseSpeech()">
+                ⏸ Pausar
+            </button>
+
+            <button class="btn btn-blue"
+            onclick="resumeSpeech()">
+                ⏯ Continuar
+            </button>
+
+            <button class="btn btn-purple"
+            onclick="stopSpeech()">
+                ⏹ Parar
+            </button>
+
+            <button class="btn btn-blue"
+            onclick="downloadAudio()">
+                ⬇ Baixar
+            </button>
+
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="settings">
+
+            <div class="setting">
+
+                <label>Idioma</label>
+
+                <select id="language">
+
+                    <option value="pt-BR">
+                        Português Brasil
+                    </option>
+
+                    <option value="pt-PT">
+                        Português Portugal
+                    </option>
+
+                    <option value="en-US">
+                        English USA
+                    </option>
+
+                    <option value="es-ES">
+                        Español
+                    </option>
+
+                    <option value="fr-FR">
+                        Français
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="setting">
+
+                <label>Voz</label>
+
+                <select id="voiceSelect"></select>
+
+            </div>
+
+            <div class="setting">
+
+                <label>Velocidade</label>
+
+                <input type="range"
+                id="rate"
+                min="0.5"
+                max="2"
+                step="0.1"
+                value="1">
+
+            </div>
+
+            <div class="setting">
+
+                <label>Tom</label>
+
+                <input type="range"
+                id="pitch"
+                min="0"
+                max="2"
+                step="0.1"
+                value="1">
+
+            </div>
+
+            <div class="setting">
+
+                <label>Volume</label>
+
+                <input type="range"
+                id="volume"
+                min="0"
+                max="1"
+                step="0.1"
+                value="1">
+
+            </div>
+
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="progress-wrap">
+
+            <div class="progress">
+                <span></span>
+            </div>
+
+        </div>
+
+        <!-- HISTORY -->
+        <div class="history">
+
+            <div class="section-title">
+                Histórico
+            </div>
+
+            <div class="history-list"
+            id="historyList"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ======================================================
+   SPEECH SYNTHESIS
+====================================================== */
+
+const synth = window.speechSynthesis;
+
+const textInput =
+document.getElementById("text");
+
+const voiceSelect =
+document.getElementById("voiceSelect");
+
+let voices = [];
+
+let utterance = null;
+
+/* ======================================================
+   VOZES PREMIUM
+====================================================== */
+
+const preferredVoices = [
+
+    "Google português do Brasil",
+
+    "Google US English",
+
+    "Microsoft Maria",
+
+    "Microsoft David",
+
+    "Google español",
+
+    "Google français",
+
+    "Microsoft Zira",
+
+    "Microsoft Daniel",
+
+    "Google UK English Female",
+
+    "Google UK English Male"
+];
+
+/* ======================================================
+   SPLASH
+====================================================== */
+
+window.addEventListener("load",()=>{
+
+    setTimeout(()=>{
+
+        document.getElementById("splash")
+        .style.opacity="0";
+
+        document.getElementById("splash")
+        .style.pointerEvents="none";
+
+    },2500);
+
+});
+
+/* ======================================================
+   PARTICLES
+====================================================== */
+
+function createParticles(){
+
+    const container =
+    document.getElementById("particles");
+
+    for(let i=0;i<45;i++){
+
+        const particle =
+        document.createElement("div");
+
+        particle.classList.add("particle");
+
+        particle.style.left =
+        Math.random()*100 + "%";
+
+        particle.style.animationDuration =
+        (8 + Math.random()*10) + "s";
+
+        particle.style.animationDelay =
+        Math.random()*5 + "s";
+
+        particle.style.opacity =
+        Math.random();
+
+        container.appendChild(particle);
+    }
+}
+
+createParticles();
+
+/* ======================================================
+   TOAST
+====================================================== */
+
+function showToast(message){
+
+    const toast =
+    document.getElementById("toast");
+
+    toast.innerText = message;
+
+    toast.classList.add("show");
+
+    setTimeout(()=>{
+
+        toast.classList.remove("show");
+
+    },3000);
+}
+
+/* ======================================================
+   LOAD VOICES
+====================================================== */
+
+function loadVoices(){
+
+    voices = synth.getVoices();
+
+    voiceSelect.innerHTML = "";
+
+    voices.sort((a,b)=>{
+
+        const aPremium =
+        preferredVoices.some(v=>
+        a.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        const bPremium =
+        preferredVoices.some(v=>
+        b.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        return bPremium - aPremium;
+    });
+
+    voices.forEach((voice,index)=>{
+
+        const option =
+        document.createElement("option");
+
+        option.value = index;
+
+        let icon = "🎤";
+
+        if(voice.lang.includes("pt"))
+        icon = "🇧🇷";
+
+        if(voice.lang.includes("en"))
+        icon = "🇺🇸";
+
+        if(voice.lang.includes("es"))
+        icon = "🇪🇸";
+
+        if(voice.lang.includes("fr"))
+        icon = "🇫🇷";
+
+        const premium =
+        preferredVoices.some(v=>
+        voice.name.toLowerCase()
+        .includes(v.toLowerCase()));
+
+        option.textContent =
+        `${icon} ${voice.name} ${premium ? "✨" : ""}`;
+
+        voiceSelect.appendChild(option);
+
+    });
+
+    const autoVoice =
+    voices.findIndex(v=>
+    v.lang.includes("pt"));
+
+    if(autoVoice >= 0){
+
+        voiceSelect.value = autoVoice;
+    }
+}
+
+speechSynthesis.onvoiceschanged =
+loadVoices;
+
+loadVoices();
+
+/* ======================================================
+   PLAY
+====================================================== */
+
+function speakText(){
+
+    const text =
+    textInput.value.trim();
+
+    if(!text){
+
+        showToast("Digite algum texto.");
+
+        return;
+    }
+
+    synth.cancel();
+
+    utterance =
+    new SpeechSynthesisUtterance(text);
+
+    const selectedVoice =
+    voices[voiceSelect.value];
+
+    utterance.voice = selectedVoice;
+
+    utterance.lang =
+    document.getElementById("language").value;
+
+    utterance.rate =
+    parseFloat(
+    document.getElementById("rate").value);
+
+    utterance.pitch =
+    parseFloat(
+    document.getElementById("pitch").value);
+
+    utterance.volume =
+    parseFloat(
+    document.getElementById("volume").value);
+
+    synth.speak(utterance);
+
+    saveHistory(text);
+
+    showToast(
+    `Reproduzindo com ${selectedVoice.name}`);
+}
+
+/* ======================================================
+   PAUSE
+====================================================== */
+
+function pauseSpeech(){
+
+    synth.pause();
+
+    showToast("Fala pausada.");
+}
+
+/* ======================================================
+   RESUME
+====================================================== */
+
+function resumeSpeech(){
+
+    synth.resume();
+
+    showToast("Fala retomada.");
+}
+
+/* ======================================================
+   STOP
+====================================================== */
+
+function stopSpeech(){
+
+    synth.cancel();
+
+    showToast("Fala interrompida.");
+}
+
+/* ======================================================
+   DOWNLOAD
+====================================================== */
+
+function downloadAudio(){
+
+    const text =
+    textInput.value.trim();
+
+    if(!text){
+
+        showToast("Nenhum texto.");
+
+        return;
+    }
+
+    const blob =
+    new Blob([text],
+    {type:"tex
